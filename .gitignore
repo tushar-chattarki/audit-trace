@@ -1,0 +1,47 @@
+# ==============================================================================
+# AuditTrace Git Ignore Configuration
+# ==============================================================================
+
+# Large raw PaySim transaction datasets (>490MB)
+PS_20174392719_1491204439457_log.csv
+*.log.csv
+
+# Large processed training, validation and test splits (>160MB to 1.1GB)
+data/fraud_dataset.csv
+data/train.csv
+data/val.csv
+data/test.csv
+
+# Python byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*/__pycache__/*
+api/__pycache__/
+core/__pycache__/
+dashboard/__pycache__/
+scripts/__pycache__/
+tests/__pycache__/
+
+# Testing & coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment variables & secrets
+.env
