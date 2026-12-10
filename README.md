@@ -63,29 +63,57 @@ AuditTrace provides five reproducible, realistic transaction datasets adhering t
 
 ---
 
-## Quick Start & Execution
+## Run AuditTrace v3 locally
 
-### 1. Installation
-```bash
-pip install -r requirements.txt
+The checkout includes a trained XGBoost model and five sample datasets. Use Python 3.12 and run the commands from the repository root.
+
+### 1. Install dependencies
+
+On Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 2. Generate Datasets (Optional if already built)
+On macOS or Linux:
+
 ```bash
-python scripts/generate_datasets.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-### 3. Run the Platform (FastAPI + Streamlit)
-```bash
-python run.py
-```
-- **Streamlit Reviewer UI**: [http://localhost:8501](http://localhost:8501)
-- **FastAPI Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+### 2. Start the API and dashboard
 
-### 4. Run Test Suite
+Open two terminals in the repository root. In each terminal, use the virtual environment's Python. On Windows, replace `python` in each command with `.\.venv\Scripts\python.exe`. On macOS or Linux, activate the environment in each terminal.
+
+Start FastAPI in the first terminal:
+
+```bash
+python -m uvicorn api.detection_agent:app --host 127.0.0.1 --port 8000
+```
+
+Start Streamlit in the second terminal:
+
+```bash
+python -m streamlit run dashboard/app_streamlit.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
+```
+
+- [AuditTrace dashboard](http://127.0.0.1:8501/)
+- [FastAPI documentation](http://127.0.0.1:8000/docs)
+
+The dashboard opens with the high-value transfers sample loaded. Select a transaction and choose **Run investigation**, or use **Change data source** to load another sample or upload a CSV.
+
+The `run.py` launcher expects processed training data or the original PaySim CSV. Use the two commands above to launch a fresh checkout with the bundled model. To rebuild the training data and model, place `PS_20174392719_1491204439457_log.csv` in the repository root and run `python run.py --retrain`.
+
+### 3. Run the test suite
+
 ```bash
 python -m pytest tests/test_audittrace.py -v
 ```
+
+The integration test appends a record to the local audit ledger. Run it in a disposable checkout if you need to preserve that ledger.
 
 ---
 
@@ -105,7 +133,7 @@ audit-trace-major-project/
 │   └── dashboard.py            # Analytical Plotly Dash interface
 ├── data/
 │   ├── datasets/               # 5 realistic financial datasets + README.md
-│   ├── audit_chain.jsonl       # Immutable SHA-256 JSONL audit ledger
+│   ├── audit_chain.jsonl       # Tamper-evident SHA-256 JSONL audit ledger
 │   ├── xgb_fraud_model.pkl     # Trained XGBoost classifier artifact
 │   ├── train.csv / val.csv     # Training & validation splits
 │   └── test.csv                # Holdout test split
@@ -114,7 +142,7 @@ audit-trace-major-project/
 │   ├── generate_datasets.py    # 5 realistic synthetic datasets generator
 │   └── train_model.py          # XGBoost training with class weight balancing
 ├── tests/
-│   └── test_audittrace.py      # 11 unit & integration tests
+│   └── test_audittrace.py      # Unit and integration tests
 ├── requirements.txt
 ├── run.py                      # Master service runner
 └── README.md
